@@ -62,7 +62,8 @@ func main() {
 
 	// 3. Inyección de Dependencias
 	metrics := middleware.NewMetrics(prometheus.DefaultRegisterer)
-	rateLimiter := middleware.NewRateLimiter(20.0, 50.0, 10*time.Minute)
+	rps, burst := config.RateLimit()
+	rateLimiter := middleware.NewRateLimiter(rps, burst, 10*time.Minute)
 	hasher := crypto.NewBcryptHasher(bcrypt.DefaultCost)
 	tokenService := crypto.NewJWTTokenService(cfg.JWTSecret)
 	authMiddleware := middleware.NewAuthMiddleware(tokenService, 5*time.Minute, 15*time.Minute)
